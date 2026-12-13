@@ -1,5 +1,5 @@
 /* ========================================
-   LOADING.. - Monochrome Static Website
+   KILLÆ JUICY - Monochrome Static Website
    ======================================== */
 
 :root {
@@ -1044,4 +1044,6 @@ body {
   .contato-coluna-direita {
     grid-column: 1;
     max-width: 100%;
-    justify-
+    justify-self: stretch;
+  }
+}

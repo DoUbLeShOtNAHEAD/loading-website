@@ -1,5 +1,5 @@
 // ========================================
-// LOADING.. - Music Player & Functionalities
+// KILLÆ JUICY - Music Player & Functionalities
 // ========================================
 
 const tracks = [
@@ -10,7 +10,7 @@ const tracks = [
     file: 'audio/appetite/loading_appetite.mp3',
     cover: 'img/appetite.jpg',
     spotify: 'https://open.spotify.com/intl-pt/album/4QsdgyXLNogifuhNuHGOIL?si=E3nuxSIYSZiO8cNXwcIKdg',
-    fallback: 'Single de estreia do LOADING..'
+    fallback: 'Single de estreia do KILLÆ JUICY'
   },
   {
     id: 2,
@@ -46,7 +46,7 @@ const tracks = [
     file: 'audio/lonesome_echoes/loading_lonesome_echoes.mp3',
     cover: 'img/lonesome_echoes.jpg',
     spotify: 'https://open.spotify.com/intl-pt/album/7yytiHz5JPHndZ18ju1WVL?si=_iw9QETJQNGAnSXVzBZqzQ',
-    fallback: 'Quinta faixa do catálogo LOADING..'
+    fallback: 'Quinta faixa do catálogo KILLÆ JUICY'
   }
 ];
 
