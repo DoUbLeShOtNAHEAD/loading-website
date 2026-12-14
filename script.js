@@ -60,7 +60,46 @@ function formatTime(seconds) {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
+function copyTextFallback(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (_) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+  return Promise.resolve(ok);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  const header = document.querySelector('.main-header');
+  const pageContent = document.querySelector('.page-content');
+  const sections = document.querySelectorAll('main section[id]');
+
+  function syncHeaderOffset() {
+    if (!header) return;
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    if (pageContent) {
+      pageContent.style.paddingTop = `${height}px`;
+    }
+    sections.forEach((section) => {
+      section.style.scrollMarginTop = `${height + 12}px`;
+    });
+  }
+
+  syncHeaderOffset();
+  window.addEventListener('resize', syncHeaderOffset, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHeaderOffset);
+  }
+
   const audioPlayer = document.getElementById('audio-player');
   const playPauseBtn = document.querySelector('.play-pause');
   const iconPlay = playPauseBtn ? playPauseBtn.querySelector('.icon-play') : null;
@@ -266,13 +305,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
       const email = copyBtn.getAttribute('data-clipboard') || 'junio_rs@outlook.com';
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(email).then(() => {
-          const original = copyBtn.textContent;
-          copyBtn.textContent = 'Copiado';
-          setTimeout(() => {
-            copyBtn.textContent = original;
-          }, 2000);
+      const original = copyBtn.textContent;
+
+      const onSuccess = () => {
+        copyBtn.textContent = 'Copiado';
+        setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 2000);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(onSuccess).catch(() => {
+          copyTextFallback(email).then((ok) => {
+            if (ok) onSuccess();
+          });
+        });
+      } else {
+        copyTextFallback(email).then((ok) => {
+          if (ok) onSuccess();
         });
       }
     });
@@ -312,7 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Destaque do item selecionado no menu
   const navLinks = document.querySelectorAll('.main-nav a');
-  const sections = document.querySelectorAll('main section[id]');
 
   function setActiveNavLink(targetId) {
     navLinks.forEach((link) => {
@@ -332,7 +381,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateActiveNavOnScroll() {
     let currentId = 'home';
-    const triggerOffset = 130;
+    const headerHeight = header ? header.getBoundingClientRect().height : 72;
+    const triggerOffset = headerHeight + 58;
 
     sections.forEach((section) => {
       const rect = section.getBoundingClientRect();
